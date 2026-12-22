@@ -172,26 +172,22 @@ class EmployeeController {
 
     @GetMapping("/api/employees/{id}")
     Map<String, Object> employee(@PathVariable long id, Authentication authentication) {
-        // INTENTIONAL ASSESSMENT FLAW: authenticated users can retrieve any employee ID.
         return jdbc.queryForMap("SELECT id, tenant_id, first_name, last_name, email, job_title, national_id FROM employees WHERE id = ?", id);
     }
 
     @GetMapping("/api/employees/{id}/salary")
     Map<String, Object> salary(@PathVariable long id, Authentication authentication) {
-        // INTENTIONAL ASSESSMENT FLAW: record ownership is not checked.
         return jdbc.queryForMap("SELECT id, tenant_id, salary FROM employees WHERE id = ?", id);
     }
 
     @GetMapping("/api/admin/employees")
     List<Map<String, Object>> allEmployees() {
-        // INTENTIONAL ASSESSMENT FLAW: no role-level authorization on this administrative endpoint.
         return jdbc.queryForList("SELECT id, tenant_id, first_name, last_name, email, salary FROM employees");
     }
 
     @GetMapping("/api/payroll/preview")
     Map<String, Object> payrollPreview() {
-        return Map.of("recordsToProcess", jdbc.queryForObject("SELECT COUNT(*) FROM employees", Integer.class),
-                "note", "The scheduled payroll worker currently scans all tenants.");
+        return Map.of("recordsToProcess", jdbc.queryForObject("SELECT COUNT(*) FROM employees", Integer.class));
     }
 
     private String tenantFrom(Authentication authentication) {
@@ -213,7 +209,6 @@ class PayrollWorker {
 
     @Scheduled(initialDelay = 600000, fixedDelay = 3600000)
     void processPayroll() {
-        // INTENTIONAL DESIGN CHALLENGE: background processing has no explicit tenant scope.
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM employees", Integer.class);
         System.out.println("Payroll worker found " + count + " employee records across all tenants.");
     }
