@@ -82,7 +82,8 @@ public class SecurityLabApplication {
 
     @Bean
     AuthenticationManager authenticationManager(UserDetailsService users, PasswordEncoder encoder) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(users);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(users);
         provider.setPasswordEncoder(encoder);
         return new ProviderManager(provider);
     }
