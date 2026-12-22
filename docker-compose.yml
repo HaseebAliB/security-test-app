@@ -1,0 +1,9 @@
+services:
+  security-lab:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      APP_DEMO_MODE: "true"
+      SERVER_PORT: "8080"
+    restart: unless-stopped
